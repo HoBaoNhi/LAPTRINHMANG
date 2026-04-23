@@ -1,15 +1,19 @@
-using System;
+﻿using System;
 using System.Windows.Forms;
+using Konnex_Clients.Forms;
 
-namespace Konnex_Client
+namespace Konnex_Clients
 {
     internal static class Program
     {
         [STAThread]
         static void Main()
         {
-            ApplicationConfiguration.Initialize();
-            Application.Run(new LoginForm());
+            // Khởi tạo ứng dụng WPF
+            System.Windows.Application app = new System.Windows.Application();
+
+            // Chạy cửa sổ WPF Window1
+            app.Run(new Window1());
         }
     }
 }

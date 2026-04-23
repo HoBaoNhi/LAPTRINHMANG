@@ -1,45 +1,51 @@
 ﻿using System;
-using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient; // thu vien moi duoc cai 
 using Konnex_Server.Database;
 
 namespace Konnex_Server.Managers
 {
     public class UserManager
     {
-        Db_Konnex_App db = new Db_Konnex_App();
+        private Db_Konnex_App db = new Db_Konnex_App();
 
         public int Login(string username, string password)
         {
+            // Không cần ép kiểu phức tạp, để var tự nhận diện
             using (var conn = db.GetConnection())
             {
-                conn.Open();
+                conn.Open(); // Lỗi dừng ở đây sẽ hết nếu Db_Konnex_App cũng dùng thư viện mới
 
-                string sql = "SELECT Id FROM Users WHERE Username=@u AND Password=@p";
-                SqlCommand cmd = new SqlCommand(sql, conn);
+                string query = "SELECT Id FROM Users WHERE Username=@user AND Password=@pass";
 
-                cmd.Parameters.AddWithValue("@u", username);
-                cmd.Parameters.AddWithValue("@p", password);
+                // Dùng SqlCommand trực tiếp, không cần viết tên dài dòng
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@user", username);
+                    cmd.Parameters.AddWithValue("@pass", password);
 
-                var result = cmd.ExecuteScalar();
-
-                return result != null ? Convert.ToInt32(result) : -1;
+                    object result = cmd.ExecuteScalar();
+                    return (result != null) ? Convert.ToInt32(result) : -1;
+                }
             }
         }
 
         public bool Register(string username, string password)
         {
-            using (var conn = db.GetConnection())
+            try
             {
-                conn.Open();
-
-                string sql = "INSERT INTO Users (Username, Password) VALUES (@u, @p)";
-                SqlCommand cmd = new SqlCommand(sql, conn);
-
-                cmd.Parameters.AddWithValue("@u", username);
-                cmd.Parameters.AddWithValue("@p", password);
-
-                return cmd.ExecuteNonQuery() > 0;
+                using (var conn = db.GetConnection())
+                {
+                    conn.Open();
+                    string query = "INSERT INTO Users (Username, Password) VALUES (@user, @pass)";
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@user", username);
+                        cmd.Parameters.AddWithValue("@pass", password);
+                        return cmd.ExecuteNonQuery() > 0;
+                    }
+                }
             }
+            catch { return false; }
         }
     }
 }

@@ -11,7 +11,7 @@ namespace Konnex_Server
             ServerCore server = new ServerCore();
             server.Start(6000);
 
-            Console.WriteLine("Server đang chạy... Nhấn ENTER để tắt");
+            Console.WriteLine("Server dang chay... Nhan ENTER de tat");
             Console.ReadLine();
         }
     }
